@@ -37,7 +37,7 @@ export const UpdateBanner: React.FC = () => {
             <p className="text-sm font-bold">
               Nueva versión disponible: v{manifest.version}
             </p>
-            <p className="text-xs flex items-center gap-1 text-[#2D2424]/80">
+            <p className="text-xs flex items-center gap-1 opacity-85">
               <ShieldCheck className="w-3.5 h-3.5" /> Firma Ed25519 verificada · Tus datos locales se conservarán
             </p>
           </div>

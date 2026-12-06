@@ -1,7 +1,7 @@
 {
   "name": "little-habits",
   "private": true,
-  "version": "1.1.2",
+  "version": "1.2.1",
   "description": "Little Habits — Personal local-first habit tracker & pixel-art virtual pet PWA.",
   "type": "module",
   "license": "MIT",

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-12-06
+
+### Fixed
+- Incluido `little-habits-build.zip` en el artefacto de GitHub Pages (`dist/`) para evitar error 404 y CORS al verificar SHA-256 desde el Update Manager.
+- Mejorado el contraste del texto en el banner de actualización para el tema Índigo/Morado.
+
 ## [1.1.2] - 2026-12-06
 
 ### Fixed

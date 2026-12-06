@@ -50,8 +50,10 @@ jobs:
           RELEASE_COMMIT: ${{ github.sha }}
           SIGNING_PRIVATE_KEY_HEX: ${{ secrets.LITTLE_HABITS_SIGNING_PRIVATE_KEY }}
 
-      - name: Copy signed manifest into dist
-        run: cp update-manifest.json dist/update-manifest.json
+      - name: Copy signed manifest and release archive into dist
+        run: |
+          cp update-manifest.json dist/update-manifest.json
+          cp little-habits-build.zip dist/little-habits-build.zip
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
