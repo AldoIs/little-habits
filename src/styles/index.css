@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #FFF1D6;
+    color: #2D2424;
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.pixel-card {
+  background-color: #FFFDF8;
+  border: 2px solid #2D2424;
+  box-shadow: 4px 4px 0px #2D2424;
+  border-radius: 10px;
+}
+
+.pixel-card-soft {
+  background-color: #FFFDF8;
+  border: 2px solid #2D2424;
+  box-shadow: 2px 2px 0px #2D2424;
+  border-radius: 8px;
+}
+
+.pixel-btn {
+  border: 2px solid #2D2424;
+  box-shadow: 2px 2px 0px #2D2424;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #2D2424;
+}
+
+.pixel-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
