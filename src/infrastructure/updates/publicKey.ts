@@ -5,7 +5,7 @@
  */
 export const UPDATE_PUBLIC_KEY_HEX =
   import.meta.env.VITE_UPDATE_PUBLIC_KEY_HEX ||
-  'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a';
+  'f15084907fc8feb1cb5d6cd1caf9b143eb93e2487530647fbcc81719f11fbc99';
 
 /**
  * Unauthenticated public URL for the signed update manifest hosted on GitHub Pages.

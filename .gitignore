@@ -3,14 +3,19 @@ node_modules/
 .pnp
 .pnp.js
 
-# Build outputs
+# Build outputs & release artifacts
 dist/
 dist-ssr/
+dev-dist/
+little-habits-build.zip
+update-manifest.json
 *.local
 
 # Testing
 coverage/
 playwright-report/
+blob-report/
+playwright/.cache/
 test-results/
 
 # Logs
