@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { BarChart2, Calendar, CheckSquare, Heart, Home, Settings } from 'lucide-react';
 import { AppProvider, useApp } from './AppContext';
+import { t } from '@/shared/i18n/translations';
 import { DashboardScreen } from '@/features/dashboard/DashboardScreen';
 import { HabitsScreen } from '@/features/habits/HabitsScreen';
 import { OnboardingScreen } from '@/features/pet/OnboardingScreen';
@@ -38,12 +39,13 @@ const AppShell: React.FC = () => {
     return <OnboardingScreen />;
   }
 
+  const lang = settings.language;
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-    { id: 'home', label: 'Home', icon: <Home className="w-4 h-4" /> },
-    { id: 'habits', label: 'Hábitos', icon: <CheckSquare className="w-4 h-4" /> },
-    { id: 'calendar', label: 'Calendario', icon: <Calendar className="w-4 h-4" /> },
-    { id: 'analytics', label: 'Estadísticas', icon: <BarChart2 className="w-4 h-4" /> },
-    { id: 'pet', label: 'Mascota', icon: <Heart className="w-4 h-4" /> },
+    { id: 'home', label: t(lang, 'navHome'), icon: <Home className="w-4 h-4" /> },
+    { id: 'habits', label: t(lang, 'navHabits'), icon: <CheckSquare className="w-4 h-4" /> },
+    { id: 'calendar', label: t(lang, 'navCalendar'), icon: <Calendar className="w-4 h-4" /> },
+    { id: 'analytics', label: t(lang, 'navAnalytics'), icon: <BarChart2 className="w-4 h-4" /> },
+    { id: 'pet', label: t(lang, 'navPet'), icon: <Heart className="w-4 h-4" /> },
   ];
 
   return (

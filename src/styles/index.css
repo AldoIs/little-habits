@@ -1,31 +1,49 @@
 @import "tailwindcss";
 
+:root {
+  --lh-bg: #FFF1D6;
+  --lh-surface: #FFFDF8;
+  --lh-text: #2D2424;
+  --lh-border: #2D2424;
+  --lh-shadow: #2D2424;
+  --lh-nav-active: #F6C8D7;
+}
+
+[data-theme="midnight"] {
+  --lh-bg: #0F172A;
+  --lh-surface: #1E1B4B;
+  --lh-text: #F1F5F9;
+  --lh-border: #6366F1;
+  --lh-shadow: #090D16;
+  --lh-nav-active: #4F46E5;
+}
+
 @layer base {
   body {
-    background-color: #FFF1D6;
-    color: #2D2424;
+    background-color: var(--lh-bg);
+    color: var(--lh-text);
     font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
 .pixel-card {
-  background-color: #FFFDF8;
-  border: 2px solid #2D2424;
-  box-shadow: 4px 4px 0px #2D2424;
+  background-color: var(--lh-surface);
+  border: 2px solid var(--lh-border);
+  box-shadow: 4px 4px 0px var(--lh-shadow);
   border-radius: 10px;
 }
 
 .pixel-card-soft {
-  background-color: #FFFDF8;
-  border: 2px solid #2D2424;
-  box-shadow: 2px 2px 0px #2D2424;
+  background-color: var(--lh-surface);
+  border: 2px solid var(--lh-border);
+  box-shadow: 2px 2px 0px var(--lh-shadow);
   border-radius: 8px;
 }
 
 .pixel-btn {
-  border: 2px solid #2D2424;
-  box-shadow: 2px 2px 0px #2D2424;
+  border: 2px solid var(--lh-border);
+  box-shadow: 2px 2px 0px var(--lh-shadow);
   border-radius: 8px;
   font-weight: 600;
   transition: transform 0.08s ease, box-shadow 0.08s ease;
@@ -33,10 +51,64 @@
 
 .pixel-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px #2D2424;
+  box-shadow: 0px 0px 0px var(--lh-shadow);
 }
 
 .pixel-sprite {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+/* Midnight Indigo-Purple theme overrides for readability & serious tone */
+[data-theme="midnight"] .bg-\[\#FFF1D6\],
+[data-theme="midnight"] .bg-\[\#FFF1D6\]\/95 {
+  background-color: #0F172A !important;
+}
+
+[data-theme="midnight"] .bg-\[\#FFFDF8\],
+[data-theme="midnight"] .bg-white {
+  background-color: #1E1B4B !important;
+  color: #F1F5F9 !important;
+}
+
+[data-theme="midnight"] .text-\[\#5C4D4D\],
+[data-theme="midnight"] .text-\[\#2D2424\] {
+  color: #CBD5E1 !important;
+}
+
+[data-theme="midnight"] .border-\[\#2D2424\] {
+  border-color: #6366F1 !important;
+}
+
+[data-theme="midnight"] input,
+[data-theme="midnight"] select,
+[data-theme="midnight"] textarea {
+  background-color: #0F172A !important;
+  color: #F1F5F9 !important;
+  border-color: #6366F1 !important;
+}
+
+[data-theme="midnight"] .bg-\[\#B9E4CF\] {
+  background-color: #1D4ED8 !important;
+  color: #F8FAFC !important;
+}
+
+[data-theme="midnight"] .bg-\[\#F6C8D7\] {
+  background-color: #6D28D9 !important;
+  color: #F8FAFC !important;
+}
+
+[data-theme="midnight"] .bg-\[\#F9D99A\] {
+  background-color: #4338CA !important;
+  color: #F8FAFC !important;
+}
+
+[data-theme="midnight"] .bg-\[\#BFD8F5\] {
+  background-color: #0369A1 !important;
+  color: #F8FAFC !important;
+}
+
+[data-theme="midnight"] .bg-\[\#D9C8F2\] {
+  background-color: #5B21B6 !important;
+  color: #F8FAFC !important;
 }

@@ -1,42 +1,79 @@
 import React, { useState } from 'react';
-import { Award, Heart } from 'lucide-react';
+import { Award, Edit2, Heart, Utensils, X } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
 import { SpriteRenderer } from '@/components/SpriteRenderer';
 import { listPetSpecies } from '@/domain/pets/petEngine';
 import {
   PET_MILESTONE_LABELS,
   PET_REWARDS,
+  PET_SNACKS,
   type PetAccessoryId,
   type PetAnimationState,
   type PetRoomThemeId,
+  type PetSnackId,
 } from '@/domain/pets/types';
+import { t } from '@/shared/i18n/translations';
 
 export const PetScreen: React.FC = () => {
   const { activePet, petEvents, petService, settings, refreshAll } = useApp();
   const speciesList = listPetSpecies();
 
-  const [newName, setNewName] = useState(activePet?.name ?? '');
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editName, setEditName] = useState(activePet?.name ?? '');
+  const [selectedSnack, setSelectedSnack] = useState<PetSnackId>('berry');
   const [tapAnim, setTapAnim] = useState<PetAnimationState | null>(null);
+  const [feedback, setFeedback] = useState('');
 
   if (!activePet) return null;
 
-  const handleRename = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await petService.renamePet(activePet.id, newName);
-    await refreshAll();
-  };
+  const foodPieces = activePet.foodPieces ?? 0;
 
   const handleInteract = async () => {
+    setFeedback('');
     setTapAnim('interaction');
-    await petService.interactWithPet(activePet.id);
+    const ev = await petService.interactWithPet(activePet.id);
+    setFeedback(ev.message);
     await refreshAll();
     window.setTimeout(() => setTapAnim(null), 900);
   };
 
+  const handleFeed = async () => {
+    setFeedback('');
+    try {
+      const { event, isFavorite } = await petService.feedPet(activePet.id, selectedSnack);
+      setTapAnim(isFavorite ? 'celebrate' : 'happy');
+      setFeedback(event.message);
+      await refreshAll();
+      window.setTimeout(() => setTapAnim(null), 1200);
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'No se pudo alimentar.');
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await petService.renamePet(activePet.id, editName);
+    await refreshAll();
+    setShowEditModal(false);
+  };
+
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-extrabold">Mi Mascota</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-extrabold">Mi Mascota</h1>
+        <button
+          type="button"
+          onClick={() => {
+            setEditName(activePet.name);
+            setShowEditModal(true);
+          }}
+          className="pixel-btn px-3 py-1.5 bg-[#BFD8F5] text-xs flex items-center gap-1"
+        >
+          <Edit2 className="w-3.5 h-3.5" /> Editar
+        </button>
+      </div>
 
+      {/* Interactive Pet Stage */}
       <div className="pixel-card p-5 bg-[#FFFDF8] flex flex-col items-center text-center space-y-3">
         <div
           className="p-4 rounded-2xl border-2 border-[#2D2424]"
@@ -59,6 +96,7 @@ export const PetScreen: React.FC = () => {
             onClick={handleInteract}
           />
         </div>
+
         <div>
           <h2 className="text-lg font-extrabold">{activePet.name}</h2>
           <p className="text-xs text-[#5C4D4D]">
@@ -67,52 +105,49 @@ export const PetScreen: React.FC = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleInteract}
-          className="pixel-btn px-4 py-2 bg-[#F6C8D7] text-xs flex items-center gap-1.5"
-        >
-          <Heart className="w-4 h-4" /> Acariciar
-        </button>
+        <div className="px-3 py-1.5 rounded-lg border-2 border-[#2D2424] bg-[#F9D99A] text-xs font-bold flex items-center gap-1.5">
+          <Utensils className="w-3.5 h-3.5" /> {t(settings.language, 'petFoodLabel')}: {foodPieces}
+        </div>
 
-        <form onSubmit={handleRename} className="flex gap-2 w-full max-w-xs pt-2">
-          <input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Nuevo nombre"
-            className="flex-1 px-2.5 py-1.5 border-2 border-[#2D2424] rounded-lg bg-white text-xs"
-          />
-          <button type="submit" className="pixel-btn px-3 py-1.5 bg-[#B9E4CF] text-xs">
-            Renombrar
-          </button>
-        </form>
-      </div>
-
-      {/* Species Selector */}
-      <div className="pixel-card p-3 bg-[#FFFDF8] space-y-2">
-        <h3 className="text-sm font-extrabold">Cambiar especie</h3>
-        <div className="grid grid-cols-3 gap-2">
-          {speciesList.map((sp) => (
+        {/* Snack Selector */}
+        <div className="grid grid-cols-4 gap-1.5 w-full max-w-xs">
+          {PET_SNACKS.map((snack) => (
             <button
-              key={sp.id}
+              key={snack.id}
               type="button"
-              onClick={async () => {
-                await petService.changeSpecies(activePet.id, sp.id);
-                await refreshAll();
-              }}
-              className={`pixel-btn p-2 flex flex-col items-center gap-1 text-xs ${
-                activePet.speciesId === sp.id ? 'bg-[#F9D99A]' : 'bg-white'
+              onClick={() => setSelectedSnack(snack.id)}
+              className={`pixel-btn px-1.5 py-1.5 text-[10px] leading-tight ${
+                selectedSnack === snack.id ? 'ring-2 ring-[#2D2424]' : 'opacity-80'
               }`}
+              style={{ backgroundColor: snack.color }}
             >
-              <SpriteRenderer
-                speciesId={sp.id}
-                animationsEnabled={settings.animationsEnabled}
-                size={48}
-              />
-              <span>{sp.name}</span>
+              {settings.language === 'en' ? snack.nameEn : snack.name}
             </button>
           ))}
         </div>
+
+        <div className="flex flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            onClick={handleInteract}
+            className="pixel-btn px-4 py-2 bg-[#F6C8D7] text-xs flex items-center gap-1.5"
+          >
+            <Heart className="w-4 h-4" /> {t(settings.language, 'petPetBtn')}
+          </button>
+          <button
+            type="button"
+            onClick={handleFeed}
+            className={`pixel-btn px-4 py-2 text-xs flex items-center gap-1.5 ${
+              foodPieces > 0 ? 'bg-[#B9E4CF]' : 'bg-gray-100 opacity-75'
+            }`}
+          >
+            <Utensils className="w-4 h-4" /> {t(settings.language, 'petFeedBtn')}
+          </button>
+        </div>
+
+        <p className="text-[11px] text-[#5C4D4D]">
+          {feedback || 'Ganas +2 piezas al completar un hábito y +1 por avance parcial o descanso.'}
+        </p>
       </div>
 
       {/* Visual Rewards (Accessories & Room Themes) */}
@@ -203,6 +238,68 @@ export const PetScreen: React.FC = () => {
           </ul>
         )}
       </div>
+
+      {/* Edit Pet Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-3">
+          <div className="pixel-card w-full max-w-md p-4 bg-[#FFFDF8] space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold">Editar mascota</h3>
+              <button
+                type="button"
+                aria-label="Cerrar"
+                onClick={() => setShowEditModal(false)}
+                className="p-1.5 rounded-lg border border-[#2D2424] bg-[#FFF1D6]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold uppercase mb-1">Nombre</label>
+                <div className="flex gap-2">
+                  <input
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    placeholder="Nombre de tu mascota"
+                    className="flex-1 px-3 py-2 border-2 border-[#2D2424] rounded-lg bg-white text-sm"
+                  />
+                  <button type="submit" className="pixel-btn px-4 py-2 bg-[#B9E4CF] text-xs">
+                    Guardar
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-bold uppercase">Cambiar especie</label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {speciesList.map((sp) => (
+                  <button
+                    key={sp.id}
+                    type="button"
+                    onClick={async () => {
+                      await petService.changeSpecies(activePet.id, sp.id);
+                      await refreshAll();
+                    }}
+                    className={`pixel-btn p-2 flex flex-col items-center gap-1 text-xs ${
+                      activePet.speciesId === sp.id ? 'bg-[#F9D99A]' : 'bg-white'
+                    }`}
+                  >
+                    <SpriteRenderer
+                      speciesId={sp.id}
+                      animationsEnabled={settings.animationsEnabled}
+                      size={48}
+                    />
+                    <span>{sp.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

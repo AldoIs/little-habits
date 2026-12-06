@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Coffee, Plus, Sparkles } from 'lucide-react';
+import { Check, Coffee, Plus, Sparkles, Utensils } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
 import type { HabitWithDetails } from '@/application/ports/repositories';
 import { HabitFormModal } from '@/components/HabitFormModal';
@@ -10,6 +10,7 @@ import type { PetAnimationState, PetEmotionalState } from '@/domain/pets/types';
 import { evaluateScheduleForDate } from '@/domain/schedules/scheduleEngine';
 import { addDays, formatReadableDate, toLocalDate } from '@/domain/shared/date';
 import { resolveDayStatus } from '@/domain/tracking/completionEngine';
+import { t } from '@/shared/i18n/translations';
 
 const EMOTION_LABELS: Record<PetEmotionalState, string> = {
   happy: 'Feliz y motivada',
@@ -85,7 +86,11 @@ export const DashboardScreen: React.FC = () => {
 
   const hour = new Date().getHours();
   const greeting =
-    hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+    hour < 12
+      ? t(settings.language, 'morning')
+      : hour < 19
+        ? t(settings.language, 'afternoon')
+        : t(settings.language, 'evening');
 
   return (
     <div className="space-y-4">
@@ -104,7 +109,7 @@ export const DashboardScreen: React.FC = () => {
           onClick={() => setShowCreateModal(true)}
           className="pixel-btn px-3 py-2 bg-[#F9D99A] text-xs flex items-center gap-1"
         >
-          <Plus className="w-4 h-4" /> Hábito
+          <Plus className="w-4 h-4" /> {t(settings.language, 'newHabitBtn')}
         </button>
       </div>
 
@@ -143,9 +148,12 @@ export const DashboardScreen: React.FC = () => {
             <p className="text-xs text-[#5C4D4D] mt-1">
               {petSpeech || 'Toca a tu mascota para saludarla. Cada paso cuenta.'}
             </p>
-            <div className="mt-2 flex items-center gap-3 text-xs font-semibold">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#B9E4CF] border border-[#2D2424]">
-                <Sparkles className="w-3 h-3" /> {weeklyDoneCount} registros esta semana
+                <Sparkles className="w-3 h-3" /> {weeklyDoneCount} esta semana
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F9D99A] border border-[#2D2424]">
+                <Utensils className="w-3 h-3" /> {activePet.foodPieces ?? 0} comida
               </span>
             </div>
           </div>
@@ -155,7 +163,7 @@ export const DashboardScreen: React.FC = () => {
       {/* Today's Habits */}
       <section className="space-y-2.5">
         <h2 className="text-sm font-extrabold uppercase tracking-wide text-[#5C4D4D]">
-          Hábitos de hoy ({todayScheduled.length})
+          {t(settings.language, 'todaysHabits')} ({todayScheduled.length})
         </h2>
 
         {todayScheduled.length === 0 ? (

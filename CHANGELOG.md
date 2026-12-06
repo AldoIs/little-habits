@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0] - 2026-12-06
+
+### Added
+- Nueva mascota jugable: **Lagartija verde** con spritesheet pixel art completo.
+- Sistema de alimentación y variedad de bocadillos (`Fresa dulce`, `Hojita fresca`, `Gota de miel`, `Semillita`) con reacciones por especie al ganar piezas registrando hábitos.
+- Accesorios pixel art detallados (corazón, moño y estrella dorada) y separación de vista de interacción vs modal **Editar mascota**.
+- Selector de tema visual (**Pastel Alegre** / **Índigo-Morado Serio**) y soporte bilingüe (**Español / English**).
+- Buscador y línea de tiempo cronológica de **Notas** en Calendario.
+- Respaldo manual JSON (exportar/importar), botón de restablecer datos locales y optimización de chunks (`manualChunks` + `React.lazy`).
+
 ## [1.0.0] - 2026-12-06
 
 ### Added

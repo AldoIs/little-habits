@@ -49,6 +49,16 @@ export const INITIAL_PET_SPECIES: PetSpeciesConfig[] = [
     frameHeight: 48,
     animations: DEFAULT_ANIMATIONS,
   },
+  {
+    id: 'lizard',
+    name: 'Lagartija',
+    description: 'Ágil, serena y llena de energía verde cuando registras tus avances.',
+    accentColor: '#B9E4CF',
+    spritesheetPath: './sprites/lizard/spritesheet.png',
+    frameWidth: 48,
+    frameHeight: 48,
+    animations: DEFAULT_ANIMATIONS,
+  },
 ];
 
 for (const species of INITIAL_PET_SPECIES) {

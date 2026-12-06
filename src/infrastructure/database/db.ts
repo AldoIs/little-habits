@@ -127,4 +127,58 @@ export async function createLocalPreMigrationSnapshot(
   };
 }
 
+/**
+ * Erases all local user data from IndexedDB and re-initializes default
+ * categories and clean settings so the app returns to onboarding.
+ */
+export async function resetAllLocalData(
+  database: LittleHabitsDatabase,
+  appVersion: string
+): Promise<void> {
+  await database.transaction(
+    'rw',
+    [
+      database.habits,
+      database.schedules,
+      database.categories,
+      database.metricDefinitions,
+      database.entries,
+      database.metricValues,
+      database.pets,
+      database.petEvents,
+      database.reminders,
+      database.settings,
+    ],
+    async () => {
+      await Promise.all([
+        database.habits.clear(),
+        database.schedules.clear(),
+        database.categories.clear(),
+        database.metricDefinitions.clear(),
+        database.entries.clear(),
+        database.metricValues.clear(),
+        database.pets.clear(),
+        database.petEvents.clear(),
+        database.reminders.clear(),
+        database.settings.clear(),
+      ]);
+
+      await database.categories.bulkPut(DEFAULT_CATEGORIES);
+      await database.settings.put({
+        ...DEFAULT_APP_SETTINGS,
+        installedVersion: appVersion,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  );
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('little-habits-pre-update-meta');
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export const db = new LittleHabitsDatabase();

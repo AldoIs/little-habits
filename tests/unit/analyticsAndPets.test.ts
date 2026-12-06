@@ -165,5 +165,6 @@ describe('Pet Engine', () => {
       animations: getPetSpecies('chinchilla').animations,
     });
     expect(getPetSpecies('capybara').name).toBe('Capibara');
+    expect(getPetSpecies('lizard').name).toBe('Lagartija');
   });
 });

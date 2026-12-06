@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Database, Download, RefreshCw, Shield, Upload } from 'lucide-react';
+import { Bell, Database, Download, Globe, Palette, RefreshCw, Shield, Trash2, Upload } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
+import { t } from '@/shared/i18n/translations';
 import {
   applyBackupRestore,
   exportDatabaseToJson,
   validateAndPreviewBackup,
   type BackupImportPreview,
 } from '@/application/backup/backupService';
-import { db } from '@/infrastructure/database/db';
+import { db, resetAllLocalData } from '@/infrastructure/database/db';
 import {
   getStoragePersistenceInfo,
   requestPersistentStorage,
@@ -32,6 +33,8 @@ export const SettingsScreen: React.FC = () => {
   const [updateMsg, setUpdateMsg] = useState<string>('');
   const [importPreview, setImportPreview] = useState<BackupImportPreview | null>(null);
   const [backupMsg, setBackupMsg] = useState<string>('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
     getStoragePersistenceInfo().then(setStorageInfo);
@@ -107,7 +110,89 @@ export const SettingsScreen: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-extrabold">Ajustes y Sistema</h1>
+      <h1 className="text-xl font-extrabold">{t(settings.language, 'settingsTitle')}</h1>
+
+      {/* Language Selector */}
+      <div className="pixel-card p-3 bg-[#FFFDF8] space-y-2">
+        <h2 className="text-sm font-extrabold flex items-center gap-1.5">
+          <Globe className="w-4 h-4" /> {t(settings.language, 'languageTitle')}
+        </h2>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              await repo.saveSettings({
+                ...settings,
+                language: 'es',
+                updatedAt: new Date().toISOString(),
+              });
+              await refreshAll();
+            }}
+            className={`pixel-btn py-2 px-3 text-xs ${
+              (settings.language ?? 'es') === 'es' ? 'bg-[#B9E4CF]' : 'bg-white'
+            }`}
+          >
+            Español
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              await repo.saveSettings({
+                ...settings,
+                language: 'en',
+                updatedAt: new Date().toISOString(),
+              });
+              await refreshAll();
+            }}
+            className={`pixel-btn py-2 px-3 text-xs ${
+              settings.language === 'en' ? 'bg-[#B9E4CF]' : 'bg-white'
+            }`}
+          >
+            English
+          </button>
+        </div>
+      </div>
+
+      {/* Theme Selector */}
+      <div className="pixel-card p-3 bg-[#FFFDF8] space-y-2">
+        <h2 className="text-sm font-extrabold flex items-center gap-1.5">
+          <Palette className="w-4 h-4" /> Tema visual
+        </h2>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              await repo.saveSettings({
+                ...settings,
+                theme: 'pastel',
+                updatedAt: new Date().toISOString(),
+              });
+              await refreshAll();
+            }}
+            className={`pixel-btn py-2 px-3 text-xs ${
+              (settings.theme ?? 'pastel') === 'pastel' ? 'bg-[#F6C8D7]' : 'bg-white'
+            }`}
+          >
+            Pastel Alegre
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              await repo.saveSettings({
+                ...settings,
+                theme: 'midnight',
+                updatedAt: new Date().toISOString(),
+              });
+              await refreshAll();
+            }}
+            className={`pixel-btn py-2 px-3 text-xs ${
+              settings.theme === 'midnight' ? 'bg-[#BFD8F5]' : 'bg-white'
+            }`}
+          >
+            Índigo / Morado (Serio)
+          </button>
+        </div>
+      </div>
 
       {/* Animations */}
       <div className="pixel-card p-3 bg-[#FFFDF8] flex items-center justify-between">
@@ -275,6 +360,59 @@ export const SettingsScreen: React.FC = () => {
         >
           Cargar datos de ejemplo
         </button>
+      </div>
+
+      {/* Danger Zone: Reset All Local Data */}
+      <div className="pixel-card p-3 bg-[#FFFDF8] space-y-2 border-red-700">
+        <h2 className="text-sm font-extrabold text-red-800 flex items-center gap-1.5">
+          <Trash2 className="w-4 h-4" /> Restablecer aplicación
+        </h2>
+        <p className="text-xs text-[#5C4D4D]">
+          Elimina todos tus hábitos, registros, notas y mascota de este dispositivo. Esta acción no se puede deshacer.
+        </p>
+
+        {!confirmReset ? (
+          <button
+            type="button"
+            onClick={() => setConfirmReset(true)}
+            className="pixel-btn px-3 py-1.5 bg-[#F6C8D7] text-xs text-red-900"
+          >
+            Borrar todos los datos locales
+          </button>
+        ) : (
+          <div className="p-2.5 rounded-lg border-2 border-red-700 bg-red-50 space-y-2">
+            <p className="text-xs font-bold text-red-900">
+              ¿Seguro? Se perderán todos los datos que no hayas exportado en JSON.
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={async () => {
+                  setResetting(true);
+                  try {
+                    await resetAllLocalData(db, settings.installedVersion);
+                    await refreshAll();
+                  } finally {
+                    setResetting(false);
+                    setConfirmReset(false);
+                  }
+                }}
+                className="pixel-btn px-3 py-1.5 bg-red-600 text-white text-xs"
+              >
+                {resetting ? 'Borrando...' : 'Sí, borrar todo'}
+              </button>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setConfirmReset(false)}
+                className="pixel-btn px-3 py-1.5 bg-white text-xs"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

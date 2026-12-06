@@ -1,4 +1,4 @@
-export type PetSpeciesId = 'chinchilla' | 'guinea-pig' | 'bee' | (string & {});
+export type PetSpeciesId = 'chinchilla' | 'guinea-pig' | 'bee' | 'lizard' | (string & {});
 
 export type PetEmotionalState = 'happy' | 'neutral' | 'curious' | 'sleepy' | 'sad';
 
@@ -45,6 +45,8 @@ export interface Pet {
   unlockedMilestones: PetMilestoneId[];
   equippedAccessory?: PetAccessoryId;
   equippedRoomTheme?: PetRoomThemeId;
+  foodPieces: number;
+  lastFedAt?: string;
   totalCompletedHabits: number;
   createdAt: string;
   updatedAt: string;
@@ -52,6 +54,22 @@ export interface Pet {
 
 export type PetAccessoryId = 'none' | 'leaf_crown' | 'pastel_scarf' | 'gold_star';
 export type PetRoomThemeId = 'cream' | 'mint_garden' | 'starry_lavender';
+export type PetSnackId = 'berry' | 'leaf' | 'honey' | 'seed';
+
+export interface PetSnack {
+  id: PetSnackId;
+  name: string;
+  nameEn: string;
+  favoriteOf: PetSpeciesId;
+  color: string;
+}
+
+export const PET_SNACKS: PetSnack[] = [
+  { id: 'berry', name: 'Fresa dulce', nameEn: 'Sweet berry', favoriteOf: 'guinea-pig', color: '#F6C8D7' },
+  { id: 'leaf', name: 'Hojita fresca', nameEn: 'Fresh leaf', favoriteOf: 'lizard', color: '#B9E4CF' },
+  { id: 'honey', name: 'Gota de miel', nameEn: 'Honey drop', favoriteOf: 'bee', color: '#F9D99A' },
+  { id: 'seed', name: 'Semillita', nameEn: 'Crunchy seed', favoriteOf: 'chinchilla', color: '#BFD8F5' },
+];
 
 export interface PetRewardItem {
   id: string;
@@ -79,6 +97,7 @@ export interface PetEvent {
     | 'habit_partial'
     | 'rest_day'
     | 'pet_interacted'
+    | 'pet_fed'
     | 'milestone_unlocked'
     | 'recovery'
     | 'species_changed';

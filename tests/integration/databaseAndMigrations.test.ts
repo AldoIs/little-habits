@@ -2,7 +2,7 @@ import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
 import { HabitService } from '@/application/habits/habitService';
 import { TrackingService } from '@/application/tracking/trackingService';
-import { LittleHabitsDatabase, initializeDatabase } from '@/infrastructure/database/db';
+import { LittleHabitsDatabase, initializeDatabase, resetAllLocalData } from '@/infrastructure/database/db';
 import { DexieDataRepository } from '@/infrastructure/database/dexieRepository';
 
 describe('IndexedDB Persistence & Migrations', () => {
@@ -118,5 +118,39 @@ describe('IndexedDB Persistence & Migrations', () => {
     expect(entry?.status).toBe('completed');
 
     await v2.delete();
+  });
+
+  it('resets all local data while preserving default categories and clean settings', async () => {
+    const dbName = `test-reset-${crypto.randomUUID()}`;
+    const testDb = new LittleHabitsDatabase(dbName);
+    await initializeDatabase(testDb, '1.0.0');
+    const repo = new DexieDataRepository(testDb);
+    const habitSvc = new HabitService(repo);
+    const trackSvc = new TrackingService(repo);
+
+    const created = await habitSvc.createHabit({
+      name: 'Correr',
+      categoryId: 'cat-exercise',
+      icon: 'star',
+      color: '#F9D99A',
+      trackingType: 'boolean',
+      startDate: '2026-12-01',
+      schedule: { type: 'daily' },
+    });
+    await trackSvc.recordEntry({
+      habitId: created.habit.id,
+      date: '2026-12-06',
+      booleanValue: true,
+    });
+
+    await resetAllLocalData(testDb, '1.0.0');
+
+    expect(await testDb.habits.count()).toBe(0);
+    expect(await testDb.entries.count()).toBe(0);
+    expect(await testDb.categories.count()).toBeGreaterThan(0);
+    const settings = await repo.getSettings();
+    expect(settings.onboardingCompleted).toBe(false);
+
+    await testDb.delete();
   });
 });

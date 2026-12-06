@@ -3,7 +3,15 @@ import {
   evaluateUnlockedMilestones,
   getPetSpecies,
 } from '@/domain/pets/petEngine';
-import type { Pet, PetAccessoryId, PetEvent, PetRoomThemeId, PetSpeciesId } from '@/domain/pets/types';
+import {
+  PET_SNACKS,
+  type Pet,
+  type PetAccessoryId,
+  type PetEvent,
+  type PetRoomThemeId,
+  type PetSnackId,
+  type PetSpeciesId,
+} from '@/domain/pets/types';
 import { addDays, diffDays, toLocalDate } from '@/domain/shared/date';
 import type { DataRepository } from '../ports/repositories';
 
@@ -29,6 +37,7 @@ export class PetService {
       name: cleanName,
       emotionalState: 'happy',
       unlockedMilestones: [],
+      foodPieces: 2,
       totalCompletedHabits: 0,
       createdAt: now,
       updatedAt: now,
@@ -122,6 +131,40 @@ export class PetService {
     return event;
   }
 
+  async feedPet(
+    petId: string,
+    snackId: PetSnackId = 'berry'
+  ): Promise<{ pet: Pet; event: PetEvent; isFavorite: boolean }> {
+    const pet = await this.repo.getPet(petId);
+    if (!pet) throw new Error('Mascota no encontrada.');
+    const currentFood = pet.foodPieces ?? 0;
+    if (currentFood < 1) {
+      throw new Error('No tienes piezas de comida. ¡Registra un progreso o hábito para ganar más!');
+    }
+    const snack = PET_SNACKS.find((s) => s.id === snackId) ?? PET_SNACKS[0];
+    const isFavorite = snack.favoriteOf === pet.speciesId;
+    const now = new Date().toISOString();
+    const updated: Pet = {
+      ...pet,
+      foodPieces: currentFood - 1,
+      emotionalState: 'happy',
+      lastFedAt: now,
+      updatedAt: now,
+    };
+    await this.repo.savePet(updated);
+    const event: PetEvent = {
+      id: crypto.randomUUID(),
+      petId,
+      type: 'pet_fed',
+      message: isFavorite
+        ? `¡${pet.name} ama ${snack.name.toLowerCase()}! Reacción especial de alegría.`
+        : `¡${pet.name} disfrutó su ${snack.name.toLowerCase()} y está muy feliz!`,
+      createdAt: now,
+    };
+    await this.repo.addPetEvent(event);
+    return { pet: updated, event, isFavorite };
+  }
+
   async syncPetWithProgress(petId: string, triggerStatus?: 'completed' | 'partial' | 'rest'): Promise<Pet> {
     const pet = await this.repo.getPet(petId);
     if (!pet) throw new Error('Mascota no encontrada.');
@@ -161,6 +204,10 @@ export class PetService {
     const totalCompleted =
       triggerStatus === 'completed' ? prevCompletedCount + 1 : prevCompletedCount;
 
+    const foodEarned =
+      triggerStatus === 'completed' ? 2 : triggerStatus === 'partial' || triggerStatus === 'rest' ? 1 : 0;
+    const foodPieces = (pet.foodPieces ?? 0) + foodEarned;
+
     const justRecoveredFromPause =
       Boolean(triggerStatus) && daysSinceLastRecord >= 3;
 
@@ -190,6 +237,7 @@ export class PetService {
       ...pet,
       emotionalState,
       unlockedMilestones,
+      foodPieces,
       totalCompletedHabits: totalCompleted,
       updatedAt: now,
     };

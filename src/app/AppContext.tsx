@@ -91,6 +91,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     id: 'app-settings',
     installedVersion: appVersion,
     animationsEnabled: true,
+    theme: 'pastel',
+    language: 'es',
     onboardingCompleted: false,
     defaultSpecies: 'chinchilla',
     persistentStorageRequested: false,
@@ -116,6 +118,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       services.petService.getActivePet(),
     ]);
     setSettings(loadedSettings);
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-theme', loadedSettings.theme ?? 'pastel');
+    }
     setCategories(loadedCats);
     setHabits(loadedHabits);
     setTodayEntries(loadedToday);
