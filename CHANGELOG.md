@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.2] - 2026-12-06
+
+### Fixed
+- Mejorado el contraste y legibilidad de las celdas e historial del **Calendario** en el tema **Índigo / Morado (Serio)**.
+
 ## [1.1.1] - 2026-12-06
 
 ### Fixed

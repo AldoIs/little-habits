@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Database, Download, Globe, Palette, RefreshCw, Shield, Trash2, Upload } from 'lucide-react';
+import { Bell, Database, Download, Globe, Palette, RefreshCw, Shield, Smartphone, Trash2, Upload } from 'lucide-react';
 import { useApp } from '@/app/AppContext';
 import { t } from '@/shared/i18n/translations';
 import {
@@ -26,6 +26,9 @@ export const SettingsScreen: React.FC = () => {
     checkUpdatesNow,
     prepareAndConfirmUpdate,
     seedDemoData,
+    canInstallPwa,
+    isStandalone,
+    promptInstallPwa,
   } = useApp();
 
   const [storageInfo, setStorageInfo] = useState<StoragePersistenceInfo | null>(null);
@@ -255,6 +258,36 @@ export const SettingsScreen: React.FC = () => {
             </button>
           )}
         </div>
+      </div>
+
+      {/* PWA Install Guide / Button */}
+      <div className="pixel-card p-3 bg-[#FFFDF8] space-y-2">
+        <h2 className="text-sm font-extrabold flex items-center gap-1.5">
+          <Smartphone className="w-4 h-4" /> Instalar aplicación (PWA)
+        </h2>
+        {isStandalone ? (
+          <p className="text-xs text-[#5C4D4D]">
+            Little Habits ya está instalada como aplicación en este dispositivo.
+          </p>
+        ) : canInstallPwa ? (
+          <>
+            <p className="text-xs text-[#5C4D4D]">
+              Instala Little Habits en tu pantalla de inicio para usarla sin conexión.
+            </p>
+            <button
+              type="button"
+              onClick={() => promptInstallPwa()}
+              className="pixel-btn px-3 py-1.5 bg-[#B9E4CF] text-xs"
+            >
+              Instalar Little Habits
+            </button>
+          </>
+        ) : (
+          <p className="text-xs text-[#5C4D4D]">
+            En <strong>iOS Safari</strong>: toca el ícono <strong>Compartir</strong> y elige{' '}
+            <strong>“Añadir a pantalla de inicio”</strong>. En <strong>Chrome / Edge</strong>: abre el menú del navegador y selecciona <strong>“Instalar aplicación”</strong>.
+          </p>
+        )}
       </div>
 
       {/* Update Manager */}

@@ -34,6 +34,7 @@ export const DashboardScreen: React.FC = () => {
 
   const today = toLocalDate();
   const [tapAnim, setTapAnim] = useState<PetAnimationState | null>(null);
+  const [reactionEffect, setReactionEffect] = useState<'heart' | 'snack' | null>(null);
   const [petSpeech, setPetSpeech] = useState<string>('');
   const [logTarget, setLogTarget] = useState<HabitWithDetails | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -64,10 +65,14 @@ export const DashboardScreen: React.FC = () => {
   const handlePetTap = async () => {
     if (!activePet) return;
     setTapAnim('interaction');
+    setReactionEffect('heart');
     const event = await petService.interactWithPet(activePet.id);
     setPetSpeech(event.message);
     await refreshAll();
-    window.setTimeout(() => setTapAnim(null), 900);
+    window.setTimeout(() => {
+      setTapAnim(null);
+      setReactionEffect(null);
+    }, 1050);
   };
 
   const handleQuickBoolean = async (h: HabitWithDetails) => {
@@ -131,6 +136,7 @@ export const DashboardScreen: React.FC = () => {
               speciesId={activePet.speciesId}
               emotionalState={activePet.emotionalState}
               overrideAnimation={tapAnim}
+              reactionEffect={reactionEffect}
               accessory={activePet.equippedAccessory}
               animationsEnabled={settings.animationsEnabled}
               size={84}

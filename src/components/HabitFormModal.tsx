@@ -14,6 +14,80 @@ import { toLocalDate } from '@/domain/shared/date';
 const PASTEL_COLORS = ['#B9E4CF', '#F6C8D7', '#BFD8F5', '#F9D99A', '#D9C8F2'];
 const DAY_LABELS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 
+interface HabitPreset {
+  label: string;
+  name: string;
+  categoryId: string;
+  color: string;
+  trackingType: TrackingType;
+  scheduleType: ScheduleType;
+  daysOfWeek?: number[];
+  metrics?: DraftMetric[];
+}
+
+const HABIT_PRESETS: HabitPreset[] = [
+  {
+    label: 'Tomar agua',
+    name: 'Tomar agua',
+    categoryId: 'cat-health',
+    color: '#B9E4CF',
+    trackingType: 'boolean',
+    scheduleType: 'daily',
+  },
+  {
+    label: 'Leer 20 págs',
+    name: 'Leer 20 páginas',
+    categoryId: 'cat-reading',
+    color: '#BFD8F5',
+    trackingType: 'numeric',
+    scheduleType: 'daily',
+    metrics: [
+      {
+        name: 'Páginas',
+        unit: 'págs',
+        dataType: 'integer',
+        targetValue: '20',
+        desiredDirection: 'increase',
+      },
+    ],
+  },
+  {
+    label: 'Ejercicio 30 min',
+    name: 'Hacer ejercicio',
+    categoryId: 'cat-exercise',
+    color: '#F9D99A',
+    trackingType: 'numeric',
+    scheduleType: 'specific_days',
+    daysOfWeek: [1, 3, 5],
+    metrics: [
+      {
+        name: 'Tiempo',
+        unit: 'min',
+        dataType: 'integer',
+        targetValue: '30',
+        desiredDirection: 'increase',
+      },
+    ],
+  },
+  {
+    label: 'Dormir 8 h',
+    name: 'Dormir bien',
+    categoryId: 'cat-wellness',
+    color: '#D9C8F2',
+    trackingType: 'numeric',
+    scheduleType: 'daily',
+    metrics: [
+      {
+        name: 'Horas de sueño',
+        unit: 'h',
+        dataType: 'decimal',
+        targetValue: '8',
+        desiredDirection: 'minimum',
+      },
+    ],
+  },
+];
+
 interface HabitFormModalProps {
   editing?: HabitWithDetails;
   onClose: () => void;
@@ -178,6 +252,35 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({ editing, onClose
         </div>
 
         <div className="space-y-3">
+          {!editing && (
+            <div>
+              <span className="block text-[11px] font-bold uppercase mb-1 text-[#5C4D4D]">
+                Plantillas rápidas
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {HABIT_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setName(preset.name);
+                      setCategoryId(preset.categoryId);
+                      setColor(preset.color);
+                      setTrackingType(preset.trackingType);
+                      setScheduleType(preset.scheduleType);
+                      if (preset.daysOfWeek) setDaysOfWeek(preset.daysOfWeek);
+                      if (preset.metrics) setMetrics(preset.metrics);
+                    }}
+                    className="pixel-btn px-2.5 py-1 text-[11px]"
+                    style={{ backgroundColor: preset.color }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-bold uppercase mb-1">Nombre *</label>
             <input

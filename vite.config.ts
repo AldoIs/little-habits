@@ -22,7 +22,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'react-vendor': ['react', 'react-dom'],
           'charts-vendor': ['recharts'],
           'storage-vendor': ['dexie', '@noble/ed25519'],
         },

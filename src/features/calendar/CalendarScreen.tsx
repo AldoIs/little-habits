@@ -24,6 +24,15 @@ const STATUS_DOT_COLOR: Record<CompletionStatus, string> = {
   unrecorded: '#FFFFFF',
 };
 
+const MIDNIGHT_STATUS_COLOR: Record<CompletionStatus, { bg: string; text: string }> = {
+  completed: { bg: '#1D4ED8', text: '#F8FAFC' },
+  partial: { bg: '#0E7490', text: '#F8FAFC' },
+  missed: { bg: '#9D174D', text: '#F8FAFC' },
+  rest: { bg: '#6D28D9', text: '#F8FAFC' },
+  skipped: { bg: '#334155', text: '#F8FAFC' },
+  unrecorded: { bg: '#0F172A', text: '#E2E8F0' },
+};
+
 export const CalendarScreen: React.FC = () => {
   const { habits, repo, settings } = useApp();
   const today = toLocalDate();
@@ -82,11 +91,17 @@ export const CalendarScreen: React.FC = () => {
   const dayEntries = entries.filter((e) => e.date === selectedDate);
   const activeOrPausedHabits = habits.filter((h) => h.habit.status !== 'archived');
 
-  const getAggregateDayColor = (date: LocalDate): string => {
+  const isMidnight = settings.theme === 'midnight';
+  const getStatusStyle = (status: CompletionStatus) =>
+    isMidnight
+      ? { backgroundColor: MIDNIGHT_STATUS_COLOR[status].bg, color: MIDNIGHT_STATUS_COLOR[status].text }
+      : { backgroundColor: STATUS_DOT_COLOR[status], color: '#2D2424' };
+
+  const getAggregateDayStyle = (date: LocalDate) => {
     const list = entries.filter((e) => e.date === date);
-    if (list.some((e) => e.status === 'completed')) return STATUS_DOT_COLOR.completed;
-    if (list.some((e) => e.status === 'partial')) return STATUS_DOT_COLOR.partial;
-    if (list.some((e) => e.status === 'rest')) return STATUS_DOT_COLOR.rest;
+    if (list.some((e) => e.status === 'completed')) return getStatusStyle('completed');
+    if (list.some((e) => e.status === 'partial')) return getStatusStyle('partial');
+    if (list.some((e) => e.status === 'rest')) return getStatusStyle('rest');
     if (
       activeOrPausedHabits.some(
         (h) =>
@@ -99,9 +114,9 @@ export const CalendarScreen: React.FC = () => {
           }) === 'missed'
       )
     ) {
-      return STATUS_DOT_COLOR.missed;
+      return getStatusStyle('missed');
     }
-    return STATUS_DOT_COLOR.unrecorded;
+    return getStatusStyle('unrecorded');
   };
 
   const filteredNotes = allNotesEntries.filter((e) => {
@@ -229,16 +244,32 @@ export const CalendarScreen: React.FC = () => {
           {/* Legend */}
           <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
             <span className="inline-flex items-center gap-1">
-              <span className="w-3 h-3 rounded border border-[#2D2424] bg-[#B9E4CF]" /> Cumplido
+              <span
+                className="w-3 h-3 rounded border border-[#2D2424]"
+                style={{ backgroundColor: getStatusStyle('completed').backgroundColor }}
+              />{' '}
+              Cumplido
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-3 h-3 rounded border border-[#2D2424] bg-[#F9D99A]" /> Parcial
+              <span
+                className="w-3 h-3 rounded border border-[#2D2424]"
+                style={{ backgroundColor: getStatusStyle('partial').backgroundColor }}
+              />{' '}
+              Parcial
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-3 h-3 rounded border border-[#2D2424] bg-[#F6C8D7]" /> Incumplido
+              <span
+                className="w-3 h-3 rounded border border-[#2D2424]"
+                style={{ backgroundColor: getStatusStyle('missed').backgroundColor }}
+              />{' '}
+              Incumplido
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-3 h-3 rounded border border-[#2D2424] bg-[#D9C8F2]" /> Descanso
+              <span
+                className="w-3 h-3 rounded border border-[#2D2424]"
+                style={{ backgroundColor: getStatusStyle('rest').backgroundColor }}
+              />{' '}
+              Descanso
             </span>
           </div>
 
@@ -255,16 +286,22 @@ export const CalendarScreen: React.FC = () => {
               ))}
               {daysInMonth.map((d) => {
                 const isSelected = d === selectedDate;
-                const bg = getAggregateDayColor(d);
+                const cellStyle = getAggregateDayStyle(d);
                 return (
                   <button
                     key={d}
                     type="button"
                     onClick={() => setSelectedDate(d)}
                     className={`h-10 rounded-lg border-2 text-xs font-bold flex items-center justify-center transition ${
-                      isSelected ? 'border-[#2D2424] ring-2 ring-[#2D2424]' : 'border-[#2D2424]/40'
+                      isSelected
+                        ? isMidnight
+                          ? 'border-[#F8FAFC] ring-2 ring-[#38BDF8]'
+                          : 'border-[#2D2424] ring-2 ring-[#2D2424]'
+                        : isMidnight
+                          ? 'border-[#6366F1]/50'
+                          : 'border-[#2D2424]/40'
                     }`}
-                    style={{ backgroundColor: bg }}
+                    style={cellStyle}
                   >
                     {Number(d.slice(8))}
                   </button>
@@ -293,11 +330,11 @@ export const CalendarScreen: React.FC = () => {
                     <div
                       key={h.habit.id}
                       className="p-2.5 rounded-lg border border-[#2D2424] flex items-start justify-between gap-2"
-                      style={{ backgroundColor: STATUS_DOT_COLOR[status] }}
+                      style={getStatusStyle(status)}
                     >
                       <div>
                         <p className="text-xs font-bold">{h.habit.name}</p>
-                        <p className="text-[11px] text-[#2D2424]/80">
+                        <p className="text-[11px] opacity-85">
                           Estado: {status} ({entry?.progressPercent ?? 0}%)
                         </p>
                         {entry?.note && (

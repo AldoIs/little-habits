@@ -59,6 +59,41 @@
   image-rendering: crisp-edges;
 }
 
+@keyframes pixel-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1);
+  }
+}
+
+@keyframes pixel-pet-bounce {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  30% {
+    transform: translateY(-8px);
+  }
+  60% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-pixel-float {
+  animation: pixel-float-up 1s ease-out forwards;
+}
+
+.animate-pixel-bounce {
+  animation: pixel-pet-bounce 0.45s ease-in-out 2;
+}
+
 /* Midnight Indigo-Purple theme overrides for readability & serious tone */
 [data-theme="midnight"] .bg-\[\#FFF1D6\],
 [data-theme="midnight"] .bg-\[\#FFF1D6\]\/95 {

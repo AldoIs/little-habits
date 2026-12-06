@@ -22,6 +22,7 @@ export const PetScreen: React.FC = () => {
   const [editName, setEditName] = useState(activePet?.name ?? '');
   const [selectedSnack, setSelectedSnack] = useState<PetSnackId>('berry');
   const [tapAnim, setTapAnim] = useState<PetAnimationState | null>(null);
+  const [reactionEffect, setReactionEffect] = useState<'heart' | 'snack' | null>(null);
   const [feedback, setFeedback] = useState('');
 
   if (!activePet) return null;
@@ -31,10 +32,14 @@ export const PetScreen: React.FC = () => {
   const handleInteract = async () => {
     setFeedback('');
     setTapAnim('interaction');
+    setReactionEffect('heart');
     const ev = await petService.interactWithPet(activePet.id);
     setFeedback(ev.message);
     await refreshAll();
-    window.setTimeout(() => setTapAnim(null), 900);
+    window.setTimeout(() => {
+      setTapAnim(null);
+      setReactionEffect(null);
+    }, 1050);
   };
 
   const handleFeed = async () => {
@@ -42,9 +47,13 @@ export const PetScreen: React.FC = () => {
     try {
       const { event, isFavorite } = await petService.feedPet(activePet.id, selectedSnack);
       setTapAnim(isFavorite ? 'celebrate' : 'happy');
+      setReactionEffect('snack');
       setFeedback(event.message);
       await refreshAll();
-      window.setTimeout(() => setTapAnim(null), 1200);
+      window.setTimeout(() => {
+        setTapAnim(null);
+        setReactionEffect(null);
+      }, 1200);
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : 'No se pudo alimentar.');
     }
@@ -90,6 +99,7 @@ export const PetScreen: React.FC = () => {
             speciesId={activePet.speciesId}
             emotionalState={activePet.emotionalState}
             overrideAnimation={tapAnim}
+            reactionEffect={reactionEffect}
             accessory={activePet.equippedAccessory}
             animationsEnabled={settings.animationsEnabled}
             size={120}

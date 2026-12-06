@@ -22,8 +22,19 @@ import {
 import { addDays, toLocalDate } from '@/domain/shared/date';
 
 export const AnalyticsScreen: React.FC = () => {
-  const { habits, repo } = useApp();
+  const { habits, repo, settings } = useApp();
   const today = toLocalDate();
+  const isMidnight = settings.theme === 'midnight';
+  const axisColor = isMidnight ? '#CBD5E1' : '#2D2424';
+  const gridColor = isMidnight ? 'rgba(148, 163, 184, 0.25)' : '#E5E7EB';
+  const lineStroke = isMidnight ? '#38BDF8' : '#2D2424';
+  const barFill = isMidnight ? '#6366F1' : '#B9E4CF';
+  const barFillAlt = isMidnight ? '#38BDF8' : '#BFD8F5';
+  const barStroke = isMidnight ? '#E2E8F0' : '#2D2424';
+  const refColor = isMidnight ? '#FBBF24' : '#D98A5F';
+  const tooltipStyle = isMidnight
+    ? { backgroundColor: '#0F172A', borderColor: '#6366F1', color: '#F8FAFC', borderRadius: 8 }
+    : undefined;
 
   const [selectedHabitId, setSelectedHabitId] = useState<string>('all');
   const [granularity, setGranularity] = useState<AnalyticsGranularity>('daily');
@@ -186,11 +197,11 @@ export const AnalyticsScreen: React.FC = () => {
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={overallComplianceData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="cumplimiento" fill="#B9E4CF" stroke="#2D2424" strokeWidth={1.5} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: axisColor }} stroke={axisColor} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: axisColor }} stroke={axisColor} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="cumplimiento" fill={barFill} stroke={barStroke} strokeWidth={1.5} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -255,40 +266,45 @@ export const AnalyticsScreen: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   {chartType === 'line' ? (
                     <LineChart data={series.points}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: axisColor }} stroke={axisColor} />
+                      <YAxis tick={{ fontSize: 11, fill: axisColor }} stroke={axisColor} />
+                      <Tooltip contentStyle={tooltipStyle} />
                       {series.metric.targetValue !== undefined && (
                         <ReferenceLine
                           y={series.metric.targetValue}
-                          stroke="#D98A5F"
+                          stroke={refColor}
                           strokeDasharray="4 4"
-                          label={{ value: 'Meta', fontSize: 10 }}
+                          label={{ value: 'Meta', fontSize: 10, fill: refColor }}
                         />
                       )}
                       <Line
                         type="monotone"
                         dataKey="value"
-                        stroke="#2D2424"
-                        strokeWidth={2}
-                        dot={{ fill: '#F6C8D7', stroke: '#2D2424', r: 4 }}
+                        stroke={lineStroke}
+                        strokeWidth={2.5}
+                        dot={{
+                          fill: isMidnight ? '#A78BFA' : '#F6C8D7',
+                          stroke: isMidnight ? '#F8FAFC' : '#2D2424',
+                          r: 4,
+                        }}
                       />
                     </LineChart>
                   ) : (
                     <BarChart data={series.points}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: axisColor }} stroke={axisColor} />
+                      <YAxis tick={{ fontSize: 11, fill: axisColor }} stroke={axisColor} />
+                      <Tooltip contentStyle={tooltipStyle} />
                       {series.metric.targetValue !== undefined && (
                         <ReferenceLine
                           y={series.metric.targetValue}
-                          stroke="#D98A5F"
+                          stroke={refColor}
                           strokeDasharray="4 4"
+                          label={{ value: 'Meta', fontSize: 10, fill: refColor }}
                         />
                       )}
-                      <Bar dataKey="value" fill="#BFD8F5" stroke="#2D2424" strokeWidth={1.5} />
+                      <Bar dataKey="value" fill={barFillAlt} stroke={barStroke} strokeWidth={1.5} />
                     </BarChart>
                   )}
                 </ResponsiveContainer>

@@ -28,6 +28,11 @@ import {
   UPDATE_PUBLIC_KEY_HEX,
 } from '@/infrastructure/updates/publicKey';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 interface AppContextValue {
   ready: boolean;
   repo: DexieDataRepository;
@@ -45,6 +50,9 @@ interface AppContextValue {
   updateCheck: UpdateCheckResult | null;
   preparedUpdate: PreparedUpdate | null;
   swWaiting: boolean;
+  canInstallPwa: boolean;
+  isStandalone: boolean;
+  promptInstallPwa: () => Promise<boolean>;
   refreshAll: () => Promise<void>;
   recordHabit: (cmd: RecordHabitCommand) => Promise<{ entry: HabitEntry; metricValues: MetricValue[] }>;
   checkUpdatesNow: (ignorePostponed?: boolean) => Promise<UpdateCheckResult>;
@@ -107,6 +115,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [updateCheck, setUpdateCheck] = useState<UpdateCheckResult | null>(null);
   const [preparedUpdate, setPreparedUpdate] = useState<PreparedUpdate | null>(null);
   const [swWaiting, setSwWaiting] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const isStandalone =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const promptInstallPwa = useCallback(async () => {
+    if (!installPrompt) return false;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+      return true;
+    }
+    return false;
+  }, [installPrompt]);
 
   const refreshAll = useCallback(async () => {
     const today = toLocalDate();
@@ -328,6 +362,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updateCheck,
     preparedUpdate,
     swWaiting,
+    canInstallPwa: Boolean(installPrompt),
+    isStandalone,
+    promptInstallPwa,
     refreshAll,
     recordHabit,
     checkUpdatesNow,
