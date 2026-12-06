@@ -30,7 +30,7 @@ export class UpdateManager {
   ) {}
 
   private get fetchFn(): typeof fetch {
-    return this.config.fetcher ?? fetch;
+    return this.config.fetcher ?? ((input, init) => fetch(input, init));
   }
 
   /**

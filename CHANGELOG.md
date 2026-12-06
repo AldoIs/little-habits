@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - 2026-12-06
+
+### Fixed
+- Corregida la invocación de `window.fetch` en `UpdateManager` (`Illegal invocation` en navegadores móviles/Chromium) al comprobar actualizaciones.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added
