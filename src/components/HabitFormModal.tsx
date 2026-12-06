@@ -271,7 +271,7 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({ editing, onClose
                       if (preset.daysOfWeek) setDaysOfWeek(preset.daysOfWeek);
                       if (preset.metrics) setMetrics(preset.metrics);
                     }}
-                    className="pixel-btn px-2.5 py-1 text-[11px]"
+                    className="pixel-btn pastel-chip px-2.5 py-1 text-[11px]"
                     style={{ backgroundColor: preset.color }}
                   >
                     {preset.label}

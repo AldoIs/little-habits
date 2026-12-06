@@ -96,8 +96,21 @@
 
 /* Midnight Indigo-Purple theme overrides for readability & serious tone */
 [data-theme="midnight"] .bg-\[\#FFF1D6\],
-[data-theme="midnight"] .bg-\[\#FFF1D6\]\/95 {
+[data-theme="midnight"] .bg-\[\#FFF1D6\]\/95,
+[data-theme="midnight"] .bg-\[\#FFF1D6\]\/50,
+[data-theme="midnight"] .bg-\[\#FFF1D6\]\/60 {
   background-color: #0F172A !important;
+  color: #F1F5F9 !important;
+}
+
+[data-theme="midnight"] .bg-\[\#BFD8F5\]\/30 {
+  background-color: #172554 !important;
+  color: #F1F5F9 !important;
+}
+
+[data-theme="midnight"] .bg-gray-100 {
+  background-color: #1E293B !important;
+  color: #CBD5E1 !important;
 }
 
 [data-theme="midnight"] .bg-\[\#FFFDF8\],
@@ -109,6 +122,12 @@
 [data-theme="midnight"] .text-\[\#5C4D4D\],
 [data-theme="midnight"] .text-\[\#2D2424\] {
   color: #CBD5E1 !important;
+}
+
+/* Pastel swatches keep dark text even in midnight theme */
+.pastel-chip,
+.pastel-chip * {
+  color: #2D2424 !important;
 }
 
 [data-theme="midnight"] .border-\[\#2D2424\] {

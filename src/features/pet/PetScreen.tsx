@@ -126,8 +126,8 @@ export const PetScreen: React.FC = () => {
               key={snack.id}
               type="button"
               onClick={() => setSelectedSnack(snack.id)}
-              className={`pixel-btn px-1.5 py-1.5 text-[10px] leading-tight ${
-                selectedSnack === snack.id ? 'ring-2 ring-[#2D2424]' : 'opacity-80'
+              className={`pixel-btn pastel-chip px-1.5 py-1.5 text-[10px] leading-tight ${
+                selectedSnack === snack.id ? 'ring-2 ring-[#2D2424]' : 'opacity-85'
               }`}
               style={{ backgroundColor: snack.color }}
             >
@@ -187,7 +187,11 @@ export const PetScreen: React.FC = () => {
                   await refreshAll();
                 }}
                 className={`pixel-btn p-2 text-left text-xs ${
-                  !unlocked ? 'opacity-50 bg-gray-100' : isEquipped ? 'ring-2 ring-[#2D2424]' : ''
+                  !unlocked
+                    ? 'opacity-65 bg-gray-100'
+                    : isEquipped
+                      ? 'pastel-chip ring-2 ring-[#38BDF8]'
+                      : 'pastel-chip'
                 }`}
                 style={unlocked ? { backgroundColor: item.previewColor } : undefined}
               >

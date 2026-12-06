@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.2] - 2026-12-06
+
+### Fixed
+- Corregido el contraste de fondos `bg-gray-100`, métricas, recordatorios, bitácora y fichas pastel en el tema **Índigo / Morado** en todas las pantallas y modales.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed

@@ -50,7 +50,7 @@ export const OnboardingScreen: React.FC = () => {
                 onClick={() => setSelectedSpecies(sp.id)}
                 data-testid={`select-species-${sp.id}`}
                 className={`pixel-card-soft p-2 flex flex-col items-center gap-1 transition ${
-                  active ? 'ring-2 ring-[#2D2424]' : 'opacity-80'
+                  active ? 'pastel-chip ring-2 ring-[#2D2424]' : 'opacity-80'
                 }`}
                 style={{ backgroundColor: active ? sp.accentColor : '#FFFFFF' }}
               >
