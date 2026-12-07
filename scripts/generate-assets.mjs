@@ -121,6 +121,25 @@ const LIZARD_BASE = [
   '................',
 ];
 
+const DINO_BASE = [
+  '..OOOO..........',
+  '.OBBBBO.........',
+  '.OBEBBO.........',
+  '.OBBBBBO........',
+  '..OOBBBO........',
+  '....OBBBO.......',
+  '....OBBBO.......',
+  '....OBBBBOOOO...',
+  '....OBBWWBBBBOO.',
+  '...OBBBWWBBBBBO.',
+  '..OOBBBBBBBBBBO.',
+  '.OBBBBBBBBBBBBO.',
+  '..OOOBBBOOBBBO..',
+  '....OBBO..OBBO..',
+  '....OOOO..OOOO..',
+  '................',
+];
+
 const PALETTES = {
   chinchilla: {
     O: hexToRgba('#2D2424'),
@@ -151,6 +170,12 @@ const PALETTES = {
     L: hexToRgba('#BBF7D0'),
     E: hexToRgba('#1E293B'),
   },
+  dino: {
+    O: hexToRgba('#1E293B'),
+    B: hexToRgba('#38BDF8'),
+    W: hexToRgba('#BAE6FD'),
+    E: hexToRgba('#1E293B'),
+  },
 };
 
 function applyStateOverlay(png, col, row, state, species, palette) {
@@ -161,9 +186,9 @@ function applyStateOverlay(png, col, row, state, species, palette) {
   // Blink on frame 2 for idle/curious
   if ((state === 'idle' || state === 'curious') && col === 2) {
     // Soft closed eyes
-    const eyeY = species === 'chinchilla' ? 5 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 3 : 4;
-    const x1 = species === 'chinchilla' ? 4 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 5 : 6;
-    const x2 = species === 'chinchilla' ? 11 : species === 'guinea-pig' ? 11 : species === 'lizard' ? 11 : 11;
+    const eyeY = species === 'chinchilla' ? 5 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 3 : species === 'dino' ? 2 : 4;
+    const x1 = species === 'chinchilla' ? 4 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 5 : species === 'dino' ? 3 : 6;
+    const x2 = species === 'chinchilla' ? 11 : species === 'guinea-pig' ? 11 : species === 'lizard' ? 11 : species === 'dino' ? 3 : 11;
     setLogicalPixel(png, col, row, x1, eyeY, palette.B ?? palette.Y ?? palette.G);
     setLogicalPixel(png, col, row, x2, eyeY, palette.B ?? palette.Y ?? palette.G);
   }
@@ -292,6 +317,7 @@ generateSpeciesSpritesheet('chinchilla', CHINCHILLA_BASE);
 generateSpeciesSpritesheet('guinea-pig', GUINEA_PIG_BASE);
 generateSpeciesSpritesheet('bee', BEE_BASE);
 generateSpeciesSpritesheet('lizard', LIZARD_BASE);
+generateSpeciesSpritesheet('dino', DINO_BASE);
 generateAppIcon(192);
 generateAppIcon(512);
 console.log('Generated spritesheets and PWA icons successfully.');

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.3] - 2026-12-06
+
+### Added
+- Nueva mascota jugable: **Dinosaurio cuello largo azul** con spritesheet pixel art completo (`public/sprites/dino/spritesheet.png`).
+
 ## [1.2.2] - 2026-12-06
 
 ### Fixed

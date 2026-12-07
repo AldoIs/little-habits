@@ -59,6 +59,16 @@ export const INITIAL_PET_SPECIES: PetSpeciesConfig[] = [
     frameHeight: 48,
     animations: DEFAULT_ANIMATIONS,
   },
+  {
+    id: 'dino',
+    name: 'Dinosaurio',
+    description: 'Un cuello largo azul tranquilo que observa todo tu progreso desde lo alto.',
+    accentColor: '#BFD8F5',
+    spritesheetPath: './sprites/dino/spritesheet.png',
+    frameWidth: 48,
+    frameHeight: 48,
+    animations: DEFAULT_ANIMATIONS,
+  },
 ];
 
 for (const species of INITIAL_PET_SPECIES) {

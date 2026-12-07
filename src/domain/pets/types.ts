@@ -1,4 +1,4 @@
-export type PetSpeciesId = 'chinchilla' | 'guinea-pig' | 'bee' | 'lizard' | (string & {});
+export type PetSpeciesId = 'chinchilla' | 'guinea-pig' | 'bee' | 'lizard' | 'dino' | (string & {});
 
 export type PetEmotionalState = 'happy' | 'neutral' | 'curious' | 'sleepy' | 'sad';
 
