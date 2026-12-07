@@ -167,5 +167,6 @@ describe('Pet Engine', () => {
     expect(getPetSpecies('capybara').name).toBe('Capibara');
     expect(getPetSpecies('lizard').name).toBe('Lagartija');
     expect(getPetSpecies('dino').name).toBe('Dinosaurio');
+    expect(getPetSpecies('pencil').name).toBe('Lapicito');
   });
 });

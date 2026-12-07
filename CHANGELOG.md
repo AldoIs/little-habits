@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.4] - 2026-12-06
+
+### Added
+- Nueva mascota jugable: **Lapicito** flotante con ojitos que parpadean (`public/sprites/pencil/spritesheet.png`).
+
 ## [1.2.3] - 2026-12-06
 
 ### Added

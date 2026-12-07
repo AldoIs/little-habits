@@ -69,6 +69,16 @@ export const INITIAL_PET_SPECIES: PetSpeciesConfig[] = [
     frameHeight: 48,
     animations: DEFAULT_ANIMATIONS,
   },
+  {
+    id: 'pencil',
+    name: 'Lapicito',
+    description: 'Creativo, flotante y listo para apuntar cada nuevo hábito contigo.',
+    accentColor: '#F9D99A',
+    spritesheetPath: './sprites/pencil/spritesheet.png',
+    frameWidth: 48,
+    frameHeight: 48,
+    animations: DEFAULT_ANIMATIONS,
+  },
 ];
 
 for (const species of INITIAL_PET_SPECIES) {

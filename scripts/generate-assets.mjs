@@ -140,6 +140,25 @@ const DINO_BASE = [
   '................',
 ];
 
+const PENCIL_BASE = [
+  '.....OOOOOO.....',
+  '....OPPPPPPO....',
+  '....OPPPPPPO....',
+  '....OSSSSSSO....',
+  '....OYYYYYYO....',
+  '....OYYYYYYO....',
+  '....OYEYYEYO....',
+  '....OYYYYYYO....',
+  '....OYYYYYYO....',
+  '....OYYYYYYO....',
+  '....OYYYYYYO....',
+  '....OWWWWWWO....',
+  '.....OWWWWO.....',
+  '......OLLO......',
+  '.......OO.......',
+  '................',
+];
+
 const PALETTES = {
   chinchilla: {
     O: hexToRgba('#2D2424'),
@@ -176,6 +195,15 @@ const PALETTES = {
     W: hexToRgba('#BAE6FD'),
     E: hexToRgba('#1E293B'),
   },
+  pencil: {
+    O: hexToRgba('#2D2424'),
+    P: hexToRgba('#F6C8D7'),
+    S: hexToRgba('#CBD5E1'),
+    Y: hexToRgba('#F9D99A'),
+    W: hexToRgba('#FDE68A'),
+    L: hexToRgba('#475569'),
+    E: hexToRgba('#1E293B'),
+  },
 };
 
 function applyStateOverlay(png, col, row, state, species, palette) {
@@ -186,11 +214,16 @@ function applyStateOverlay(png, col, row, state, species, palette) {
   // Blink on frame 2 for idle/curious
   if ((state === 'idle' || state === 'curious') && col === 2) {
     // Soft closed eyes
-    const eyeY = species === 'chinchilla' ? 5 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 3 : species === 'dino' ? 2 : 4;
-    const x1 = species === 'chinchilla' ? 4 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 5 : species === 'dino' ? 3 : 6;
-    const x2 = species === 'chinchilla' ? 11 : species === 'guinea-pig' ? 11 : species === 'lizard' ? 11 : species === 'dino' ? 3 : 11;
+    const eyeY = species === 'chinchilla' ? 5 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 3 : species === 'dino' ? 2 : species === 'pencil' ? 6 : 4;
+    const x1 = species === 'chinchilla' ? 4 : species === 'guinea-pig' ? 5 : species === 'lizard' ? 5 : species === 'dino' ? 3 : species === 'pencil' ? 6 : 6;
+    const x2 = species === 'chinchilla' ? 11 : species === 'guinea-pig' ? 11 : species === 'lizard' ? 11 : species === 'dino' ? 3 : species === 'pencil' ? 9 : 11;
     setLogicalPixel(png, col, row, x1, eyeY, palette.B ?? palette.Y ?? palette.G);
     setLogicalPixel(png, col, row, x2, eyeY, palette.B ?? palette.Y ?? palette.G);
+  }
+
+  if (state === 'sleep' && species === 'pencil') {
+    setLogicalPixel(png, col, row, 6, 6, palette.Y);
+    setLogicalPixel(png, col, row, 9, 6, palette.Y);
   }
 
   if (state === 'sleep') {
@@ -318,6 +351,7 @@ generateSpeciesSpritesheet('guinea-pig', GUINEA_PIG_BASE);
 generateSpeciesSpritesheet('bee', BEE_BASE);
 generateSpeciesSpritesheet('lizard', LIZARD_BASE);
 generateSpeciesSpritesheet('dino', DINO_BASE);
+generateSpeciesSpritesheet('pencil', PENCIL_BASE);
 generateAppIcon(192);
 generateAppIcon(512);
 console.log('Generated spritesheets and PWA icons successfully.');
